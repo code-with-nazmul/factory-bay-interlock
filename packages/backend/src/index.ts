@@ -1,4 +1,6 @@
-import 'dotenv/config';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import dotenv from 'dotenv';
 import {
   PostgresJunctionRepository,
   createPgPool,
@@ -7,6 +9,10 @@ import {
 } from './adapters/postgres/index.js';
 import { JunctionService } from './application/index.js';
 import { buildApp } from './transport/index.js';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+dotenv.config({ path: path.resolve(__dirname, '../../../.env') });
+dotenv.config();
 
 async function main(): Promise<void> {
   const port = Number(process.env.PORT ?? 3001);

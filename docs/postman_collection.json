@@ -1,0 +1,297 @@
+{
+  "info": {
+    "name": "Factory Logistics & Bay Interlock API",
+    "_postman_id": "a6f9c2e1-4c22-4f95-9e8e-1b2c3d4e5f6a",
+    "description": "Complete REST & SSE API collection for the Factory Logistics & Bay Interlock System.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3001",
+      "type": "string"
+    },
+    {
+      "key": "junctionId",
+      "value": "junction-a",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Health & Junctions",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/health"
+          }
+        },
+        {
+          "name": "List All Junctions",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/junctions"
+          }
+        },
+        {
+          "name": "Get Junction Snapshot",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/junctions/{{junctionId}}"
+          }
+        },
+        {
+          "name": "Create Junction B",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"junction-b\",\n  \"name\": \"Junction B\",\n  \"description\": \"East Loading Dock Corridor\"\n}"
+            },
+            "url": "{{baseUrl}}/api/junctions"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Telemetry Ingestion",
+      "item": [
+        {
+          "name": "Vehicle Arrived (Truck NORTH)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"event_id\": \"evt-truck-101\",\n  \"junction_id\": \"{{junctionId}}\",\n  \"direction\": \"NORTH\",\n  \"vehicle_id\": \"trk-101\",\n  \"vehicle_type\": \"TRUCK\",\n  \"event_type\": \"VEHICLE_ARRIVED\",\n  \"sequence_no\": 1,\n  \"timestamp\": \"2026-12-07T05:30:00.000Z\"\n}"
+            },
+            "url": "{{baseUrl}}/api/telemetry/events"
+          }
+        },
+        {
+          "name": "Vehicle Cleared (Truck NORTH)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"event_id\": \"evt-truck-101-clear\",\n  \"junction_id\": \"{{junctionId}}\",\n  \"direction\": \"NORTH\",\n  \"vehicle_id\": \"trk-101\",\n  \"vehicle_type\": \"TRUCK\",\n  \"event_type\": \"VEHICLE_CLEARED\",\n  \"sequence_no\": 2,\n  \"timestamp\": \"2026-12-07T05:30:10.000Z\"\n}"
+            },
+            "url": "{{baseUrl}}/api/telemetry/events"
+          }
+        },
+        {
+          "name": "Emergency Preemption (EAST)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"event_id\": \"evt-emg-901\",\n  \"junction_id\": \"{{junctionId}}\",\n  \"direction\": \"EAST\",\n  \"vehicle_id\": \"emg-901\",\n  \"vehicle_type\": \"EMERGENCY\",\n  \"event_type\": \"VEHICLE_ARRIVED\",\n  \"sequence_no\": 1,\n  \"timestamp\": \"2026-12-07T05:31:00.000Z\"\n}"
+            },
+            "url": "{{baseUrl}}/api/telemetry/events"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Operator Commands",
+      "item": [
+        {
+          "name": "Manual Green Request (EW)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"command\": \"MANUAL_GREEN_REQUEST\",\n  \"axis\": \"EW\",\n  \"operator_id\": \"operator-1\",\n  \"reason\": \"Oversized pallet convoy\"\n}"
+            },
+            "url": "{{baseUrl}}/api/junctions/{{junctionId}}/commands"
+          }
+        },
+        {
+          "name": "Return to Automatic",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"command\": \"RETURN_TO_AUTOMATIC\",\n  \"operator_id\": \"operator-1\"\n}"
+            },
+            "url": "{{baseUrl}}/api/junctions/{{junctionId}}/commands"
+          }
+        },
+        {
+          "name": "Reset Fail-Safe (from DEGRADED)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"command\": \"RESET_FAIL_SAFE\",\n  \"operator_id\": \"operator-1\",\n  \"reason\": \"Verified corridor clear and PLC ALL_RED\"\n}"
+            },
+            "url": "{{baseUrl}}/api/junctions/{{junctionId}}/commands"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. PLC Controller Simulation",
+      "item": [
+        {
+          "name": "Set Simulation Mode (MANUAL_ACK)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"junction_id\": \"{{junctionId}}\",\n  \"sim_mode\": \"MANUAL_ACK\"\n}"
+            },
+            "url": "{{baseUrl}}/api/controller/mode"
+          }
+        },
+        {
+          "name": "Send ACK (ALL_RED)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"junction_id\": \"{{junctionId}}\",\n  \"status\": \"ACK\",\n  \"actual_signals\": {\n    \"north\": \"RED\",\n    \"south\": \"RED\",\n    \"east\": \"RED\",\n    \"west\": \"RED\"\n  }\n}"
+            },
+            "url": "{{baseUrl}}/api/controller/ack"
+          }
+        },
+        {
+          "name": "Simulate Delayed ACK (4000ms -> trips 3s timeout)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"junction_id\": \"{{junctionId}}\",\n  \"status\": \"ACK\",\n  \"delay_ms\": 4000\n}"
+            },
+            "url": "{{baseUrl}}/api/controller/ack"
+          }
+        },
+        {
+          "name": "Simulate NACK",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"junction_id\": \"{{junctionId}}\",\n  \"status\": \"NACK\",\n  \"reason\": \"Simulated PLC relay fault\"\n}"
+            },
+            "url": "{{baseUrl}}/api/controller/ack"
+          }
+        },
+        {
+          "name": "Simulate OFFLINE",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"junction_id\": \"{{junctionId}}\",\n  \"status\": \"OFFLINE\",\n  \"reason\": \"PLC heartbeat lost\"\n}"
+            },
+            "url": "{{baseUrl}}/api/controller/ack"
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Audit History & SSE Stream",
+      "item": [
+        {
+          "name": "Get Filtered Audit History",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/junctions/{{junctionId}}/history?limit=50&offset=0",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "junctions", "{{junctionId}}", "history"],
+              "query": [
+                { "key": "limit", "value": "50" },
+                { "key": "offset", "value": "0" },
+                { "key": "event_type", "value": "TELEMETRY_ACCEPTED", "disabled": true },
+                { "key": "direction", "value": "NORTH", "disabled": true },
+                { "key": "mode", "value": "AUTOMATIC", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Live SSE Event Stream",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/events/stream"
+          }
+        }
+      ]
+    }
+  ]
+}
