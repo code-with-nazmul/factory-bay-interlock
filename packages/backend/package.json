@@ -6,13 +6,18 @@
   "scripts": {
     "build": "tsc",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run src/domain",
+    "test:integration": "vitest run src/adapters",
+    "test:all": "vitest run"
   },
   "dependencies": {
-    "@interlock/shared": "*"
+    "@interlock/shared": "*",
+    "dotenv": "^16.4.7",
+    "pg": "^8.13.3"
   },
   "devDependencies": {
     "@types/node": "^22.13.4",
+    "@types/pg": "^8.11.11",
     "typescript": "^5.7.2",
     "vitest": "^3.0.5"
   }
